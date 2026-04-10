@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrçaFácil Pro - Sistema Profissional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        #render-area { width: 750px; background: white; color: #1e293b; padding: 48px; position: relative; }
+        .doc-header { border-bottom: 2px solid #6366f1; padding-bottom: 24px; margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .pdf-box-info { border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; background: #f8fafc; margin-bottom: 32px; }
+        .pdf-table { width: 100%; border-collapse: collapse; margin-bottom: 32px; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+        .pdf-table th { text-align: left; background: #f1f5f9; padding: 12px 16px; font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 900; }
+        .pdf-table td { padding: 16px; border-bottom: 1px solid #f1f5f9; font-size: 14px; color: #1e293b; font-weight: 500; }
+        .obs-bar { background: #6366f1; color: white; padding: 8px 16px; border-radius: 8px; font-size: 12px; margin-bottom: 8px; font-weight: 700; }
+        .pix-container { border: 2px dashed #818cf8; border-radius: 16px; padding: 24px; background: #f5f3ff; margin-top: 32px; }
+        .pago-stamp { position: absolute; top: 40px; right: 40px; border: 8px solid #10b981; color: #10b981; padding: 8px 32px; border-radius: 16px; font-weight: 900; transform: rotate(12deg); font-size: 60px; text-transform: uppercase; opacity: 0.1; pointer-events: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+    <header class="bg-white border-b border-slate-200 py-8 px-4 text-center sticky top-0 z-10">
+        <div class="max-w-4xl mx-auto flex flex-col items-center">
+            <img src="https://speed.siasitecriative.com.br/wp-content/uploads/2025/08/LOGO-ANDRE-EDUARDO.png" alt="Logo" class="h-16 mb-4 object-contain">
+            <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Orça<span class="text-indigo-600">Fácil</span> Pro</h1>
+            <p class="text-slate-500 mt-1 text-sm font-medium">Sistema Profissional de Orçamentos e Recibos</p>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8 pb-24">
+        <div class="grid w-full grid-cols-2 mb-8 h-12 p-1 bg-slate-200/50 rounded-xl">
+            <button onclick="showTab('orcamento')" id="btn-orcamento" class="rounded-lg bg-white shadow-sm font-bold flex items-center justify-center gap-2 text-indigo-600">
+                <i data-lucide="clipboard-list" class="w-4 h-4"></i> Orçamentos
+            </button>
+            <button onclick="showTab('recibo')" id="btn-recibo" class="rounded-lg font-bold flex items-center justify-center gap-2 text-slate-500">
+                <i data-lucide="receipt" class="w-4 h-4"></i> Recibos
+            </button>
+        </div>
+
+        <section id="tab-orcamento" class="space-y-6">
+            <div class="bg-white border border-slate-200 shadow-xl overflow-hidden rounded-2xl">
+                <div class="p-6 border-b border-slate-100">
+                    <h2 class="text-xl font-bold text-slate-800">Dados do Orçamento</h2>
+                </div>
+                <div class="p-6 space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" id="projName" placeholder="Nome do Cliente" class="w-full p-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" id="projDoc" placeholder="CPF ou CNPJ" class="w-full p-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" id="projAddr" placeholder="Endereço" class="w-full p-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 md:col-span-2">
+                        <input type="tel" id="projWhatsapp" placeholder="WhatsApp (ex: 21999999999)" class="w-full p-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 md:col-span-2">
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                            <div class="md:col-span-6"><label class="text-[10px] font-bold text-slate-500 uppercase">Serviço</label><input type="text" id="itName" class="w-full p-2 border rounded-lg bg-white"></div>
+                            <div class="md:col-span-2"><label class="text-[10px] font-bold text-slate-500 uppercase">Qtd</label><input type="number" id="itQty" value="1" class="w-full p-2 border rounded-lg bg-white text-center"></div>
+                            <div class="md:col-span-3"><label class="text-[10px] font-bold text-slate-500 uppercase">Preço</label><input type="number" id="itPrice" class="w-full p-2 border rounded-lg bg-white"></div>
+                            <div class="md:col-span-1"><button onclick="addItem()" class="w-full p-2 bg-indigo-600 text-white rounded-lg flex justify-center"><i data-lucide="plus"></i></button></div>
+                        </div>
+                        <div id="itList" class="space-y-2"></div>
+                    </div>
+                    <div class="flex justify-between items-center pt-4 border-t"><span class="text-lg font-medium">Total:</span><span id="totDisp" class="text-3xl font-black text-indigo-600">R$ 0,00</span></div>
+                </div>
+                <div class="bg-slate-50 p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <button onclick="genImg('orcamento')" class="bg-indigo-600 text-white font-bold h-12 rounded-xl flex items-center justify-center gap-2"><i data-lucide="file-image"></i> Gerar Imagem</button>
+                    <button onclick="sendWa('orcamento')" class="bg-emerald-500 text-white font-bold h-12 rounded-xl flex items-center justify-center gap-2"><i data-lucide="message-circle"></i> WhatsApp</button>
+                    <button onclick="alert('E-mail pronto!')" class="bg-white border text-slate-600 font-bold h-12 rounded-xl flex items-center justify-center gap-2"><i data-lucide="mail"></i> Outlook</button>
+                    <button onclick="resetAll('orcamento')" class="text-slate-500 font-bold h-12 rounded-xl hover:bg-slate-200 flex items-center justify-center gap-2"><i data-lucide="eraser"></i> Limpar</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-recibo" class="hidden space-y-6">
+            <div class="bg-white border border-slate-200 shadow-xl overflow-hidden rounded-2xl">
+                <div class="p-6 border-b border-slate-100"><h2 class="text-xl font-bold text-slate-800">Dados do Recibo</h2></div>
+                <div class="p-6 space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" id="recN" placeholder="Recebemos de..." class="w-full p-2 border rounded-lg md:col-span-2">
+                        <input type="text" id="recD" placeholder="CPF ou CNPJ" class="w-full p-2 border rounded-lg">
+                        <input type="number" id="recV" placeholder="Valor R$" class="w-full p-2 border rounded-lg text-emerald-600 font-bold">
+                        <input type="text" id="recR" placeholder="Referente a..." class="w-full p-2 border rounded-lg md:col-span-2">
+                        <input type="text" id="recO" placeholder="Observações" class="w-full p-2 border rounded-lg md:col-span-2">
+                        <input type="tel" id="recWhatsapp" placeholder="WhatsApp Cliente" class="w-full p-2 border rounded-lg md:col-span-2">
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button onclick="genImg('recibo')" class="bg-indigo-600 text-white font-bold h-12 rounded-xl flex items-center justify-center gap-2"><i data-lucide="file-image"></i> Gerar Imagem</button>
+                    <button onclick="sendWa('recibo')" class="bg-emerald-500 text-white font-bold h-12 rounded-xl flex items-center justify-center gap-2"><i data-lucide="message-circle"></i> WhatsApp</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div style="position: absolute; left: -5000px; top: 0;"><div id="render-area"></div></div>
+
+    <script>
+        lucide.createIcons();
+        let items = [];
+
+        function showTab(tab) {
+            document.getElementById('tab-orcamento').classList.toggle('hidden', tab !== 'orcamento');
+            document.getElementById('tab-recibo').classList.toggle('hidden', tab !== 'recibo');
+            document.getElementById('btn-orcamento').className = tab === 'orcamento' ? "rounded-lg bg-white shadow-sm font-bold flex items-center justify-center gap-2 text-indigo-600" : "rounded-lg font-bold flex items-center justify-center gap-2 text-slate-500";
+            document.getElementById('btn-recibo').className = tab === 'recibo' ? "rounded-lg bg-white shadow-sm font-bold flex items-center justify-center gap-2 text-indigo-600" : "rounded-lg font-bold flex items-center justify-center gap-2 text-slate-500";
+        }
+
+        function addItem() {
+            const name = document.getElementById('itName').value, qty = parseInt(document.getElementById('itQty').value) || 1, price = parseFloat(document.getElementById('itPrice').value) || 0;
+            if(name && price > 0) { items.push({ id: Date.now(), name, qty, price }); updateList(); document.getElementById('itName').value = ''; document.getElementById('itPrice').value = ''; }
+        }
+
+        function updateList() {
+            const list = document.getElementById('itList');
+            list.innerHTML = items.map(i => `<div class="flex justify-between items-center bg-white p-3 rounded-xl border border-slate-200 shadow-sm"><div class="flex flex-col"><span class="font-bold text-slate-800">${i.name}</span><span class="text-xs text-slate-500">${i.qty}x de R$ ${i.price.toFixed(2)}</span></div><div class="flex items-center gap-4"><span class="font-black text-indigo-600">R$ ${(i.qty * i.price).toFixed(2)}</span><button onclick="items=items.filter(it=>it.id!==${i.id});updateList()" class="text-slate-300 hover:text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`).join('');
+            const total = items.reduce((acc, i) => acc + (i.qty * i.price), 0);
+            document.getElementById('totDisp').innerText = total.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+            lucide.createIcons();
+        }
+
+        async function genImg(type) {
+            const area = document.getElementById('render-area');
+            const date = new Date().toLocaleDateString('pt-BR');
+            const logo = "https://speed.siasitecriative.com.br/wp-content/uploads/2025/08/LOGO-ANDRE-EDUARDO.png";
+            const proxyLogo = `https://api.allorigins.win/raw?url=${encodeURIComponent(logo)}`;
+
+            if(type === 'orcamento') {
+                const total = items.reduce((acc, i) => acc + (i.qty * i.price), 0);
+                area.innerHTML = `<div class="doc-header"><img src="${proxyLogo}" style="height: 50px;" crossorigin="anonymous"><div style="text-align: right"><h2 style="font-size: 32px; font-weight: 900; color: #6366f1; margin:0;">ORÇAMENTO</h2><p style="font-size: 12px; color: #64748b; margin-top: 8px;">Data: ${date}</p></div></div><div class="pdf-box-info"><p style="font-size: 10px; font-weight: 900; color: #94a3b8; text-transform: uppercase;">Dados do Cliente</p><h3 style="font-size: 20px; font-weight: 800;">${document.getElementById('projName').value || 'Cliente'}</h3><p style="font-size: 14px; color: #64748b;">${document.getElementById('projDoc').value ? `CPF/CNPJ: ${document.getElementById('projDoc').value}` : ''}</p></div><table class="pdf-table"><thead><tr><th>Descrição</th><th style="text-align:center">Qtd</th><th style="text-align:right">Total</th></tr></thead><tbody>${items.map(i => `<tr><td>${i.name}</td><td style="text-align:center">${i.qty}</td><td style="text-align:right; font-weight:800; color:#6366f1">R$ ${(i.qty*i.price).toFixed(2)}</td></tr>`).join('')}</tbody></table><div style="text-align:right; margin-bottom: 32px;"><span style="font-size: 18px; font-weight: 700; color: #64748b;">TOTAL:</span><span style="font-size: 42px; font-weight: 900; color: #6366f1; margin-left: 16px;">R$ ${total.toFixed(2)}</span></div><div class="obs-bar">✓ Orçamento válido por 24 horas.</div><div class="obs-bar">✓ Condições de pagamento já aplicadas.</div><div class="pix-container"><h4 style="font-size: 14px; font-weight: 900; color: #4338ca; margin-bottom: 12px;">💳 PAGAMENTO VIA PIX</h4><p style="font-size: 14px; margin:0;"><b>Chave:</b> socialgururj@gmail.com | <b>Banco:</b> Inter</p><p style="font-size: 14px; margin:0;"><b>Nome:</b> André Eduardo B Alonso</p></div>`;
+            } else {
+                const val = parseFloat(document.getElementById('recV').value || 0);
+                area.innerHTML = `<div class="pago-stamp">PAGO</div><div class="doc-header"><img src="${proxyLogo}" style="height: 50px;" crossorigin="anonymous"></div><h2 style="text-align:center; font-size: 24px; font-weight: 900; margin: 32px 0;">RECIBO DE PAGAMENTO</h2><div style="background: #ecfdf5; border: 2px solid #a7f3d0; border-radius: 24px; padding: 32px; text-align: center; margin-bottom: 32px;"><p style="font-size: 64px; font-weight: 900; color: #059669; margin: 0;">R$ ${val.toFixed(2)}</p></div><div class="pdf-box-info"><p style="font-size: 10px; font-weight: 900; color: #94a3b8; text-transform: uppercase;">Recebemos de</p><p style="font-size: 20px; font-weight: 800;">${document.getElementById('recN').value || 'Não informado'}</p></div><div class="pdf-box-info"><p style="font-size: 10px; font-weight: 900; color: #94a3b8; text-transform: uppercase;">Referente a</p><p style="font-size: 18px; font-weight: 700;">${document.getElementById('recR').value || 'Não informado'}</p></div><div style="text-align:center; margin-top: 48px;"><p style="font-size: 11px; font-weight: 800; color: #94a3b8;">ASSINATURA DIGITAL ORÇAFÁCIL PRO</p></div>`;
+            }
+
+            // Pequena pausa para garantir renderização de fontes/imagens
+            setTimeout(async () => {
+                try {
+                    const dataUrl = await htmlToImage.toPng(area, { 
+                        backgroundColor: '#ffffff', 
+                        pixelRatio: 2, 
+                        cacheBust: true,
+                        skipAutoScale: true
+                    });
+                    const link = document.createElement('a');
+                    link.download = `${type}.png`; link.href = dataUrl; link.click();
+                } catch (e) { 
+                    console.error(e);
+                    alert("Erro ao gerar imagem. Se o erro persistir, tente remover o logotipo ou usar o site hospedado no Netlify."); 
+                }
+            }, 500);
+        }
+
+        function sendWa(type) {
+            let num, msg = "";
+            if(type === 'orcamento') {
+                num = document.getElementById('projWhatsapp').value.replace(/\D/g, '');
+                if(!num) return alert("Digite o WhatsApp!");
+                msg = `*◈ ORÇAMENTO ◈*\n\n*CLIENTE:* ${document.getElementById('projName').value || 'Não informado'}\n\n*ITENS:*\n`;
+                items.forEach(i => { msg += `• ${i.name}: R$ ${(i.price*i.qty).toFixed(2)}\n`; });
+                const total = items.reduce((acc, i) => acc + (i.qty * i.price), 0);
+                msg += `\n*TOTAL: R$ ${total.toFixed(2)}*\n\n*PIX:* socialgururj@gmail.com`;
+            } else {
+                num = document.getElementById('recWhatsapp').value.replace(/\D/g, '');
+                if(!num) return alert("Digite o WhatsApp!");
+                const val = parseFloat(document.getElementById('recV').value || 0).toFixed(2);
+                msg = `*◈ RECIBO ◈*\n\n*VALOR:* R$ ${val}\n*CLIENTE:* ${document.getElementById('recN').value}\n*STATUS:* ✅ PAGO`;
+            }
+            window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`);
+        }
+
+        function resetAll(type) {
+            if(type === 'orcamento') { items = []; updateList(); document.querySelectorAll('#tab-orcamento input').forEach(i=>i.value=''); }
+            else { document.querySelectorAll('#tab-recibo input').forEach(i=>i.value=''); }
+        }
+    </script>
+</body>
+</html>
